@@ -1,0 +1,8 @@
+[
+  {
+    "name": "bpi-r4",
+    "label": "BPI-R4",
+    "target": "mediatek/filogic",
+    "profile": "bananapi_bpi-r4"
+  }
+]
