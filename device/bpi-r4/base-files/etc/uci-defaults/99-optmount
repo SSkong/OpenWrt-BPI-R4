@@ -1,0 +1,14 @@
+#!/bin/sh
+# 首次启动（overlay 为空）时执行一次：启用 optmount 并立刻跑一遍。
+#
+# 为什么要手动 start：rcS 在启动时已经枚举过 /etc/rc.d/S* 列表，
+# 这里新建的符号链接本次启动不会再被遍历，不手动跑就得等第二次开机。
+#
+# 注意：optmount 自己会判断根是否在 SD 卡上、/opt 是否已挂载，重复执行安全。
+#
+# uci-defaults 的约定：必须以 0 退出，否则脚本会留在 /etc/uci-defaults 里
+# 每次启动重跑。
+/etc/init.d/optmount enable
+/etc/init.d/optmount start
+
+exit 0

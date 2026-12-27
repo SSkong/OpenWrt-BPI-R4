@@ -15,6 +15,10 @@
 - dae/daed 需要 BPF 宿主工具链（workflow 已配置）与内核 BTF 选项
 - BPI-R4 专属风扇控制：`luci-app-fan-bpir4`（`config/bpi-r4.config` 里同时开 `kmod-hwmon-pwmfan`，
   否则 `/etc/init.d/fan-bpir4` 找不到 `/sys/class/hwmon/hwmonN/pwm1`）
+- `/opt` 自动占用 SD 卡剩余空间（ext4，首次开机由 `device/bpi-r4/base-files/etc/init.d/optmount` 创建）：
+  SD 镜像的 `p7 production`（1 GiB）之后建 `p8` → `mkfs.ext4 -L opt` → 挂载 `/opt`（`noatime,discard`）→ 写 fstab。
+  仅在 SD 卡启动时生效（`fitblk` 的 lower_dev 所在磁盘 `device/type == SD`），eMMC 启动不动；
+  已存在的 p8 不会被重复格式化
 
 > **互斥提醒**：三套主题（aurora / argon / shadcn）会同时装进镜像，运行时只启用一套；
 > 代理类套件（clashoo / daede / nikki / openclash / passwall / fchomo）功能高度重叠，
@@ -76,6 +80,7 @@ Actions → **Build OpenWrt** → **Run workflow**：
 bash scripts/doctor.sh                                   # 静态自检，不需要源码树
 bash scripts/fetch-packages.sh openwrt                   # 克隆 43 个第三方包
 bash scripts/patch-fullcone.sh openwrt patches/fullcone  # fullcone 补丁
+bash scripts/install-bpi-r4.sh openwrt device/bpi-r4     # 开机脚本（optmount→/opt）
 bash scripts/setup-device.sh openwrt bpi-r4
 bash scripts/check-packages.sh openwrt bpi-r4
 bash scripts/build.sh openwrt

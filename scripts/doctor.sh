@@ -19,7 +19,23 @@ for f in "$ROOT/scripts"/*.sh; do
 	bash -n "$f" || die "语法错误: $f"
 	n=$((n + 1))
 done
+# 设备开机脚本是 sh（busybox ash），用 sh -n 而不是 bash -n
+for f in "$ROOT"/device/*/base-files/etc/init.d/* \
+	"$ROOT"/device/*/base-files/etc/uci-defaults/*; do
+	[ -f "$f" ] || continue
+	sh -n "$f" || die "语法错误: $f"
+	n=$((n + 1))
+done
 sub "$n 个脚本语法通过"
+
+# ---------- 1b 设备 base-files 红线 ----------
+# /etc/preinit 是 ". /lib/preinit/*" 逐个 source 的，里面任何 exit 都会终止
+# 整个 preinit 进程：系统不 pivot、没网络、没 SSH，只能重刷（H68K 踩过）。
+step "设备 base-files 不能有 lib/preinit"
+if [ -d "$ROOT"/device/*/base-files/lib/preinit ] 2>/dev/null; then
+	die "device/*/base-files 里不能有 lib/preinit"
+fi
+sub "无 lib/preinit"
 
 # ---------- 2/6 设备矩阵 ----------
 step "2/6 config/devices.json"
